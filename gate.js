@@ -24,7 +24,9 @@
     if (appLoaded) return;
     appLoaded = true;
     var script = document.createElement('script');
-    script.src = 'app.js';
+    // Versioned so GitHub Pages' 10-minute HTML/asset cache cannot keep an
+    // older proxy URL in front of returning visitors after a redeploy.
+    script.src = 'app.js?v=2';
     script.onerror = function () {
       var status = document.getElementById('status');
       var hint = document.getElementById('hint');
