@@ -3,9 +3,9 @@
 (function () {
   'use strict';
 
-  window.__xclientGateLoaded = true;
+  window.__xbotGateLoaded = true;
 
-  var unlockKey = document.querySelector('meta[name="xclient-unlock-key"]');
+  var unlockKey = document.querySelector('meta[name="xbot-unlock-key"]');
   var STORAGE_KEY = unlockKey ? unlockKey.content : '';
   var ITERATIONS = 600000;
   var SALT = '0709de479832f7bef754842abacaa83f';
@@ -151,20 +151,6 @@
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     attemptUnlock();
-  });
-
-  // Also handle the button and Enter explicitly, so the gate still works in
-  // contexts that do not fire a form submission for synthetic clicks.
-  button.addEventListener('click', function (event) {
-    event.preventDefault();
-    attemptUnlock();
-  });
-
-  input.addEventListener('keydown', function (event) {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      attemptUnlock();
-    }
   });
 
   input.focus();

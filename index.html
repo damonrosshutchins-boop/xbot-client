@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0b0b0e">
 <meta name="color-scheme" content="dark">
 <title>X-Bot (gated)</title>
-<meta name="xclient-unlock-key" content="xclient-unlocked">
+<meta name="xbot-unlock-key" content="xbot-unlocked">
 <script>
   try {
-    var unlockKey = document.querySelector('meta[name="xclient-unlock-key"]');
+    var unlockKey = document.querySelector('meta[name="xbot-unlock-key"]');
     if (unlockKey && sessionStorage.getItem(unlockKey.content) === '1') {
       document.documentElement.classList.add('unlocked');
     }
@@ -79,7 +79,7 @@
 
   <script src="gate.js"></script>
   <script>
-    if (!window.__xclientGateLoaded) {
+    if (!window.__xbotGateLoaded) {
       document.documentElement.classList.remove('unlocked');
       var gate = document.getElementById('gate');
       if (gate) gate.hidden = false;
