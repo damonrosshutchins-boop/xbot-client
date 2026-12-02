@@ -7,7 +7,6 @@
 // the real app without changing its routes.
 
 const TARGET_ORIGIN = 'https://xbot.x-network.lol';
-const TARGET_HOST = 'xbot.x-network.lol';
 
 const REQUEST_HEADERS_TO_DROP = [
   'cf-connecting-ip',
@@ -60,7 +59,7 @@ function stripFrameAncestors(headers) {
   else headers.delete('content-security-policy');
 }
 
-function upstreamHeaders(request, target) {
+function upstreamHeaders(request) {
   const headers = new Headers(request.headers);
   for (const name of REQUEST_HEADERS_TO_DROP) headers.delete(name);
 
@@ -81,7 +80,6 @@ function upstreamHeaders(request, target) {
   // fetch() requires the host to come from the URL rather than this header.
   headers.delete('Host');
   headers.set('Accept-Encoding', 'identity');
-  void target;
   return headers;
 }
 
@@ -127,7 +125,6 @@ function errorPage(status, message) {
       headers: {
         'content-type': 'text/html; charset=utf-8',
         'cache-control': 'no-store',
-        'x-frame-options': 'SAMEORIGIN',
       },
     }
   );
@@ -142,9 +139,14 @@ export default {
     }
 
     const target = new URL(requestUrl.pathname + requestUrl.search, TARGET_ORIGIN);
+    // A path beginning with // is a protocol-relative URL to new URL(), which
+    // would otherwise turn this Worker into an open proxy for that host.
+    if (target.origin !== TARGET_ORIGIN) {
+      return errorPage(400, 'That path is not part of the X-Bot site.');
+    }
     let headers;
     try {
-      headers = upstreamHeaders(request, target);
+      headers = upstreamHeaders(request);
     } catch (e) {
       return errorPage(502, 'The proxy could not prepare the upstream request.');
     }

@@ -1,14 +1,14 @@
-# X-Bot via X-Client
+# X-Bot (gated launcher)
 
 A password-gated launcher for [X-Bot](https://xbot.x-network.lol/). The access gate is a static GitHub Pages page; the proxied app is served by a small path-preserving reverse proxy.
 
 **Live gate:** https://damonrosshutchins-boop.github.io/xbot-client/
 
-**X-Bot proxy:** https://xbot-client-95gjao-preview.freebuff.site/
+**X-Bot proxy:** https://xbot-client-95gjao.freebuff.site/
 
 ## How it works
 
-1. GitHub Pages serves `index.html`, `gate.js`, and the gate's styles.
+1. GitHub Pages serves `index.html`, `gate.css`, `gate.js`, and the gate's styles.
 2. `gate.js` checks the entered password against a salted PBKDF2-SHA256 hash. Only after it matches does the gate load `app.js` and mark the tab unlocked for the session.
 3. `app.js` loads the X-Bot proxy in the `#game` iframe.
 4. The proxy (`_worker/index.js`, deployed to Freebuff Sites) forwards each request to the same path on `https://xbot.x-network.lol`: the landing page, `/bot`, `/api/*`, `/assets/*`, and the rest. It removes X-Bot's `X-Frame-Options` and its CSP `frame-ancestors` directive so the gate can embed the app, and rewrites target-origin redirects and cookies to the proxy origin.
@@ -28,13 +28,14 @@ This is a client-side deterrent, not real access control. The GitHub Pages files
 `_worker/index.js` is an ES-module Worker with no dependencies. It:
 
 - forwards the request method, body, cookies, and non-hop-by-hop headers to `https://xbot.x-network.lol` at the same path and query;
+- rejects any path that resolves to another origin (for example a protocol-relative `//host` path), so it is not an open proxy;
 - sends a target-origin `Origin`/`Referer` so X-Bot's API sees a normal same-site request;
-- removes frame-blocking headers (`X-Frame-Options`, CSP `frame-ancestors`) from responses;
+- removes frame-blocking headers (`X-Frame-Options`, CSP `frame-ancestors`) from responses, including its own error page;
 - removes hop-by-hop and stale compression headers from the upstream response;
 - rewrites target-origin `Location` headers and strips the target domain from `Set-Cookie`;
-- returns a small error page with a direct X-Bot link if the upstream cannot be reached.
+- returns an embeddable error page with a direct X-Bot link if the upstream cannot be reached.
 
-It only ever proxies `xbot.x-network.lol`; it is not an open proxy.
+It only ever proxies `xbot.x-network.lol`.
 
 ### Local proxy
 
@@ -47,7 +48,7 @@ Then point `PROXY_URL` in `app.js` at `http://127.0.0.1:8142/` and serve the rep
 
 ### Deploying the proxy
 
-`_worker/site.json` is the Freebuff Sites deployment manifest. The current preview deployment is `https://xbot-client-95gjao-preview.freebuff.site/`. If the proxy URL changes, update `PROXY_URL` in `app.js` and redeploy GitHub Pages.
+`_worker/site.json` is the Freebuff Sites deployment manifest. The production deployment is `https://xbot-client-95gjao.freebuff.site/`. If the proxy URL changes, update `PROXY_URL` in `app.js` and redeploy GitHub Pages.
 
 ## Security notes
 

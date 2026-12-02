@@ -6,14 +6,13 @@
   'use strict';
 
   // Path-preserving X-Bot proxy. See _worker/index.js and README.md.
-  var PROXY_URL = 'https://xbot-client-95gjao-preview.freebuff.site/';
+  var PROXY_URL = 'https://xbot-client-95gjao.freebuff.site/';
 
   var frameEl = document.getElementById('game');
   var loading = document.getElementById('loading');
   var statusEl = document.getElementById('status');
   var hintEl = document.getElementById('hint');
   var retryEl = document.getElementById('retry');
-  var loaded = false;
   var failed = false;
   var timer = null;
 
@@ -75,8 +74,6 @@
     });
   }
 
-  if (loaded) return;
-  loaded = true;
   if (statusEl) statusEl.textContent = 'Loading X-Bot\u2026';
   if (hintEl) hintEl.hidden = true;
   if (retryEl) retryEl.hidden = true;
