@@ -8,7 +8,7 @@ A password-gated launcher for [X-Bot](https://xbot.x-network.lol/). The access g
 
 ## How it works
 
-1. GitHub Pages serves `index.html`, `gate.css`, `gate.js`, and the gate's styles.
+1. GitHub Pages serves `index.html`, `gate.css`, `gate.js`, and `app.js`.
 2. `gate.js` checks the entered password against a salted PBKDF2-SHA256 hash. Only after it matches does the gate load `app.js` and mark the tab unlocked for the session.
 3. `app.js` loads the X-Bot proxy in the `#game` iframe.
 4. The proxy (`_worker/index.js`, deployed to Freebuff Sites) forwards each request to the same path on `https://xbot.x-network.lol`: the landing page, `/bot`, `/api/*`, `/assets/*`, and the rest. It removes X-Bot's `X-Frame-Options` and its CSP `frame-ancestors` directive so the gate can embed the app, and rewrites target-origin redirects and cookies to the proxy origin.
