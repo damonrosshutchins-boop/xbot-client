@@ -8,8 +8,8 @@
   var unlockKey = document.querySelector('meta[name="xbot-unlock-key"]');
   var STORAGE_KEY = unlockKey ? unlockKey.content : '';
   var ITERATIONS = 600000;
-  var SALT = '0709de479832f7bef754842abacaa83f';
-  var HASH = 'df47e01e5917eeb1ee330e28932eb019dfe748e9b053f012721d629ee9371de8';
+  var SALT = '6641f3c7aed84fd6c1234f17fa4a999a';
+  var HASH = '6ecb6934a5e3a5e1df123a10107c17c816f84beba4f530e06f9577902a17f962';
 
   var gate = document.getElementById('gate');
   var site = document.getElementById('site');
@@ -26,7 +26,7 @@
     var script = document.createElement('script');
     // Versioned so GitHub Pages' 10-minute HTML/asset cache cannot keep an
     // older proxy URL in front of returning visitors after a redeploy.
-    script.src = 'app.js?v=2';
+    script.src = 'app.js?v=4';
     script.onerror = function () {
       var status = document.getElementById('status');
       var hint = document.getElementById('hint');

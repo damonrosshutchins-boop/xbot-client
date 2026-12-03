@@ -4,7 +4,7 @@ A password-gated launcher for [X-Bot](https://xbot.x-network.lol/). The access g
 
 **Live gate:** https://damonrosshutchins-boop.github.io/xbot-client/
 
-**X-Bot proxy:** https://xbot-client-95gjao.freebuff.site/
+**X-Bot proxy:** https://xbot-client-proxy.damonrosshutchins.workers.dev/
 
 ## How it works
 
@@ -48,7 +48,7 @@ Then point `PROXY_URL` in `app.js` at `http://127.0.0.1:8142/` and serve the rep
 
 ### Deploying the proxy
 
-`_worker/site.json` is the Freebuff Sites deployment manifest. The production deployment is `https://xbot-client-95gjao.freebuff.site/`. If the proxy URL changes, update `PROXY_URL` in `app.js` and redeploy GitHub Pages.
+`_worker/wrangler.toml` deploys the Worker directly to Cloudflare Workers. The production deployment is `https://xbot-client-proxy.damonrosshutchins.workers.dev/`; run `npx wrangler deploy` from `_worker/` to update it. If the proxy URL changes, update `PROXY_URL` in `app.js` and redeploy GitHub Pages. `_worker/site.json` is retained as a fallback Freebuff Sites manifest.
 
 ## Security notes
 

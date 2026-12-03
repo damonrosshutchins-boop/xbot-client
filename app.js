@@ -6,7 +6,7 @@
   'use strict';
 
   // Path-preserving X-Bot proxy. See _worker/index.js and README.md.
-  var PROXY_URL = 'https://xbot-client-95gjao.freebuff.site/';
+  var PROXY_URL = 'https://xbot-client-proxy.damonrosshutchins.workers.dev/';
 
   var frameEl = document.getElementById('game');
   var loading = document.getElementById('loading');
