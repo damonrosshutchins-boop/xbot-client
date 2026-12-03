@@ -135,7 +135,13 @@ export default {
     const requestUrl = new URL(request.url);
 
     if (requestUrl.pathname === '/__health') {
-      return new Response('ok', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      return new Response('ok', {
+        headers: {
+          'content-type': 'text/plain; charset=utf-8',
+          'cache-control': 'no-store',
+          'access-control-allow-origin': '*',
+        },
+      });
     }
 
     const target = new URL(requestUrl.pathname + requestUrl.search, TARGET_ORIGIN);
