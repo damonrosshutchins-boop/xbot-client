@@ -53,6 +53,7 @@
     }
     // The document has loaded; give its first render a moment before removing
     // the branded splash so the transition is not a flash of blank content.
+    if (statusEl) statusEl.textContent = 'Loaded X-Bot.';
     setTimeout(function () {
       if (!failed) reveal();
     }, 200);
