@@ -75,12 +75,20 @@
     });
   }
 
-  if (statusEl) statusEl.textContent = 'Loading X-Bot\u2026';
+  if (statusEl) statusEl.textContent = 'Checking the X-Bot proxy\u2026';
   if (hintEl) hintEl.hidden = true;
   if (retryEl) retryEl.hidden = true;
-  frameEl.src = PROXY_URL;
 
-  timer = setTimeout(function () {
-    fail('X-Bot is taking longer than expected to load. The proxy may be unavailable.');
-  }, 30000);
+  fetch(PROXY_URL + '__health', { cache: 'no-store' })
+    .then(function (response) {
+      if (!response.ok) throw new Error('The X-Bot proxy health check returned ' + response.status + '.');
+      if (statusEl) statusEl.textContent = 'Loading X-Bot\u2026';
+      frameEl.src = PROXY_URL;
+      timer = setTimeout(function () {
+        fail('X-Bot is taking longer than expected to load. The proxy may be unavailable.');
+      }, 30000);
+    })
+    .catch(function () {
+      fail('The X-Bot proxy is not reachable.');
+    });
 })();

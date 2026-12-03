@@ -26,7 +26,7 @@
     var script = document.createElement('script');
     // Versioned so GitHub Pages' 10-minute HTML/asset cache cannot keep an
     // older proxy URL in front of returning visitors after a redeploy.
-    script.src = 'app.js?v=5';
+    script.src = 'app.js?v=6';
     script.onerror = function () {
       var status = document.getElementById('status');
       var hint = document.getElementById('hint');

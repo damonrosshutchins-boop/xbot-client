@@ -135,13 +135,25 @@ export default {
     const requestUrl = new URL(request.url);
 
     if (requestUrl.pathname === '/__health') {
-      return new Response('ok', {
-        headers: {
-          'content-type': 'text/plain; charset=utf-8',
-          'cache-control': 'no-store',
-          'access-control-allow-origin': '*',
-        },
-      });
+      const headers = {
+        'content-type': 'text/plain; charset=utf-8',
+        'cache-control': 'no-store',
+        'access-control-allow-origin': '*',
+      };
+      try {
+        const upstream = await fetch(TARGET_ORIGIN + '/', {
+          method: 'GET',
+          headers: { Accept: 'text/html', Referer: TARGET_ORIGIN + '/' },
+          redirect: 'manual',
+        });
+        const healthy = upstream.status >= 200 && upstream.status < 400;
+        return new Response(healthy ? 'ok' : 'bad', {
+          status: healthy ? 200 : 502,
+          headers: headers,
+        });
+      } catch (e) {
+        return new Response('bad', { status: 502, headers: headers });
+      }
     }
 
     const target = new URL(requestUrl.pathname + requestUrl.search, TARGET_ORIGIN);
