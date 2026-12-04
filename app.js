@@ -1,12 +1,16 @@
-// Loads X-Bot from the path-preserving reverse proxy. The gate loads this
-// script only after the password matches. X-Bot's client-side router must see
-// the real page path, so this is a plain iframe rather than a URL-rewriting
-// proxy frame.
+// Loads X-Bot from the static-site tunnel on surge.sh. The gate loads this
+// script only after the password matches.
+//
+// The tunnel is a path-preserving proxy that runs as a service worker on the
+// surge origin (see xbot-surge/ in the workspace): every request is forwarded
+// to https://xbot.x-network.lol through a Wisp relay, so X-Bot keeps its routes,
+// its same-origin API and its cookie session. Cross-origin subresources are not
+// readable from here, which is why this file loads the frame directly instead
+// of probing a health endpoint first.
 (function () {
   'use strict';
 
-  // Path-preserving X-Bot proxy. See _worker/index.js and README.md.
-  var PROXY_URL = 'https://xbot-client-proxy.damonrosshutchins.workers.dev/';
+  var PROXY_URL = 'https://xbot-xn.surge.sh/';
 
   var frameEl = document.getElementById('game');
   var loading = document.getElementById('loading');
@@ -66,7 +70,7 @@
 
   frameEl.addEventListener('load', onFrameLoad);
   frameEl.addEventListener('error', function () {
-    fail('The proxy could not load X-Bot.');
+    fail('The tunnel could not load X-Bot.');
   });
 
   if (retryEl) {
@@ -75,20 +79,15 @@
     });
   }
 
-  if (statusEl) statusEl.textContent = 'Checking the X-Bot proxy\u2026';
+  if (statusEl) statusEl.textContent = 'Loading X-Bot through the tunnel\u2026';
   if (hintEl) hintEl.hidden = true;
   if (retryEl) retryEl.hidden = true;
 
-  fetch(PROXY_URL + '__health', { cache: 'no-store' })
-    .then(function (response) {
-      if (!response.ok) throw new Error('The X-Bot proxy health check returned ' + response.status + '.');
-      if (statusEl) statusEl.textContent = 'Loading X-Bot\u2026';
-      frameEl.src = PROXY_URL;
-      timer = setTimeout(function () {
-        fail('X-Bot is taking longer than expected to load. The proxy may be unavailable.');
-      }, 30000);
-    })
-    .catch(function () {
-      fail('The X-Bot proxy is not reachable.');
-    });
+  // The first visit shows the tunnel's own boot card while it installs its
+  // worker and picks a relay, then reloads itself into X-Bot. That load can
+  // take longer than a normal page, so the backstop here is generous.
+  frameEl.src = PROXY_URL;
+  timer = setTimeout(function () {
+    fail('The tunnel is taking longer than expected. The relay may be slow or unavailable.');
+  }, 45000);
 })();
