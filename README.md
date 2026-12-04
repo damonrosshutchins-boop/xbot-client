@@ -39,7 +39,7 @@ surge ./xbot-surge xbot-xn.surge.sh
 - The tunnel needs one of the relay hosts in `proxy-config.js` to be reachable. If every relay is blocked, the boot card names the hosts and offers Retry; the direct link stays available.
 - The first visit installs the service worker and reloads once, so it is slower than later visits. Assets are cached after that.
 - Service workers in a third-party iframe work in Chromium (verified). Firefox and Safari were not tested and may block them; if the frame stays on the boot card, open the surge URL directly.
-- HTTP is proxied; X-Bot's gameplay WebSocket is not. Browsers do not let a service worker intercept a WebSocket, so the socket X-Bot opens from the API's `wsUrl` connects directly to that origin.
+- Both HTTP and X-Bot's gameplay WebSocket are proxied. The tunnel injects a small module into X-Bot's HTML that wraps `WebSocket` and carries the app's `wss://…x-network.lol` sockets through the same Wisp relay, with TLS handled by epoxy-tls in WASM. If the relay cannot hold a socket, the connection falls back to the direct address.
 - This is a proxy for a third-party app, not Blooket. See the warnings below.
 
 ### Local tunnel
