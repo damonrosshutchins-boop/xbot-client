@@ -11,6 +11,7 @@
   'use strict';
 
   var PROXY_URL = 'https://xbot-xn.surge.sh/';
+  var PROXY_ORIGIN = 'https://xbot-xn.surge.sh';
 
   var frameEl = document.getElementById('game');
   var loading = document.getElementById('loading');
@@ -78,6 +79,14 @@
       location.reload();
     });
   }
+
+  // The iframe's load event fires for the tunnel's error page too, and a
+  // cross-origin frame cannot be read. The tunnel reports its own failure.
+  window.addEventListener('message', function (event) {
+    if (event.origin !== PROXY_ORIGIN) return;
+    if (!event.data || event.data.type !== 'xbot:tunnel-error') return;
+    fail('The tunnel reported: ' + String(event.data.detail || 'X-Bot could not be reached.').split('\n')[0]);
+  });
 
   if (statusEl) statusEl.textContent = 'Loading X-Bot through the tunnel\u2026';
   if (hintEl) hintEl.hidden = true;

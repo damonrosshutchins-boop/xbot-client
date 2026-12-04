@@ -26,7 +26,7 @@ The old `_worker/index.js` did the same path-preserving forwarding, but it lived
 - `sw.js` — the proxy. It drops frame-denying headers, rewrites target redirects and cookies, keeps a cookie jar in the Cache API, caches `/assets/*` and `/icons/*`, and fails over between relays.
 - `index.html` / `200.html` — the boot card. It registers the worker, waits for it to take control, checks the relays with a real WebSocket connect, hands the winner to the worker, then reloads into X-Bot. `200.html` makes deep links such as `/bot` boot the same way.
 - `sw-assets/libcurl-client.js` — the Wisp transport.
-- `__health` — static "ok" used by the gate and by uptime checks.
+- `__health` — static "ok" for uptime checks.
 
 Deploy it with:
 
@@ -38,7 +38,8 @@ surge ./xbot-surge xbot-xn.surge.sh
 
 - The tunnel needs one of the relay hosts in `proxy-config.js` to be reachable. If every relay is blocked, the boot card names the hosts and offers Retry; the direct link stays available.
 - The first visit installs the service worker and reloads once, so it is slower than later visits. Assets are cached after that.
-- Service workers in a third-party iframe work in Chromium and Firefox; Safari blocks them. On Safari, open the surge URL directly instead of the gate.
+- Service workers in a third-party iframe work in Chromium (verified). Firefox and Safari were not tested and may block them; if the frame stays on the boot card, open the surge URL directly.
+- HTTP is proxied; X-Bot's gameplay WebSocket is not. Browsers do not let a service worker intercept a WebSocket, so the socket X-Bot opens from the API's `wsUrl` connects directly to that origin.
 - This is a proxy for a third-party app, not Blooket. See the warnings below.
 
 ### Local tunnel
